@@ -1,0 +1,70 @@
+<div>
+  <h1 class="text-2xl font-bold text-gray-900 mb-6">Carrito</h1>
+
+  @if (message()) {
+    <div
+      class="mb-4 rounded-lg p-4"
+      [class.bg-green-50]="message()?.type === 'success'"
+      [class.text-green-800]="message()?.type === 'success'"
+      [class.bg-red-50]="message()?.type === 'error'"
+      [class.text-red-800]="message()?.type === 'error'"
+    >
+      {{ message()?.text }}
+    </div>
+  }
+
+  @if (carritoService.carrito().length === 0 && !message()) {
+    <p class="text-gray-500">Tu carrito está vacío.</p>
+    <a routerLink="/tiendas" class="inline-block mt-4 text-indigo-600 font-medium hover:text-indigo-800">Ir a tiendas</a>
+  } @else if (carritoService.carrito().length > 0) {
+    <ul class="space-y-4 mb-6">
+      @for (item of carritoService.carrito(); track item.articulo.id) {
+        <li class="flex items-center gap-4 p-4 bg-white rounded-xl border border-gray-200">
+          <div class="flex-1 min-w-0">
+            <p class="font-mono text-xs text-gray-500">{{ item.articulo.codigo }}</p>
+            <p class="font-semibold text-gray-900">{{ item.articulo.descripcion }}</p>
+            <p class="text-indigo-600 font-semibold">{{ item.articulo.precio | currency }}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="setCantidad(item.articulo.id, item.cantidad - 1)"
+              class="w-8 h-8 rounded border border-gray-300 text-gray-600 hover:bg-gray-50"
+            >
+              −
+            </button>
+            <span class="w-8 text-center font-medium">{{ item.cantidad }}</span>
+            <button
+              type="button"
+              (click)="setCantidad(item.articulo.id, item.cantidad + 1)"
+              [disabled]="item.cantidad >= item.articulo.stock"
+              class="w-8 h-8 rounded border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+            >
+              +
+            </button>
+          </div>
+          <p class="w-24 text-right font-semibold">{{ item.articulo.precio * item.cantidad | currency }}</p>
+          <button
+            type="button"
+            (click)="remove(item.articulo.id)"
+            class="text-red-600 hover:text-red-800 text-sm font-medium"
+          >
+            Quitar
+          </button>
+        </li>
+      }
+    </ul>
+    <div class="flex items-center justify-between p-4 bg-white rounded-xl border border-gray-200">
+      <span class="text-lg font-bold text-gray-900">Total</span>
+      <span class="text-xl font-bold text-indigo-600">{{ carritoService.totalPrecio() | currency }}</span>
+    </div>
+    <button
+      type="button"
+      (click)="confirmarCompra()"
+      [disabled]="confirming()"
+      class="mt-4 w-full sm:w-auto py-3 px-6 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50 transition"
+    >
+      {{ confirming() ? 'Confirmando...' : 'Confirmar compra' }}
+    </button>
+  }
+</div>

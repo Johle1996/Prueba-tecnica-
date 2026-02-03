@@ -1,0 +1,42 @@
+<div>
+  <h1 class="text-2xl font-bold text-gray-900 mb-2">Resumen de tu compra</h1>
+  <p class="text-green-600 font-medium mb-6">Compra realizada correctamente.</p>
+
+  <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <ul class="divide-y divide-gray-200">
+      @for (item of items; track item.articulo.id + '-' + item.cantidad) {
+        <li class="p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="min-w-0">
+            <p class="font-mono text-xs text-gray-500">{{ item.articulo.codigo }}</p>
+            <p class="font-semibold text-gray-900">{{ item.articulo.descripcion }}</p>
+            <p class="text-sm text-gray-600 mt-1">
+              {{ item.cantidad }} × {{ item.articulo.precio | currency }}
+            </p>
+          </div>
+          <p class="text-base font-semibold text-indigo-600">
+            {{ subtotal(item) | currency }}
+          </p>
+        </li>
+      }
+    </ul>
+    <div class="p-4 bg-gray-50 border-t border-gray-200 flex justify-between items-center">
+      <span class="font-semibold text-gray-900">Total</span>
+      <span class="text-xl font-bold text-indigo-600">{{ total | currency }}</span>
+    </div>
+  </div>
+
+  <div class="mt-6 flex flex-wrap gap-3">
+    <a
+      routerLink="/mis-compras"
+      class="inline-flex items-center justify-center py-2 px-4 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
+    >
+      Ver mis compras
+    </a>
+    <a
+      routerLink="/tiendas"
+      class="inline-flex items-center justify-center py-2 px-4 rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50"
+    >
+      Seguir comprando
+    </a>
+  </div>
+</div>

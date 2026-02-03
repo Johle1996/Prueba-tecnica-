@@ -1,0 +1,33 @@
+<div class="min-h-screen bg-gray-50">
+  <header class="bg-white border-b border-gray-200 shadow-sm">
+    <nav class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-14">
+        <div class="flex items-center gap-6">
+          <a routerLink="/tiendas" routerLinkActive="font-semibold text-indigo-600" [routerLinkActiveOptions]="{ exact: true }" class="text-gray-700 hover:text-indigo-600 transition">
+            Tiendas
+          </a>
+          <a routerLink="/carrito" routerLinkActive="font-semibold text-indigo-600" class="text-gray-700 hover:text-indigo-600 transition flex items-center gap-1">
+            Carrito
+            @if (carritoService.totalItems() > 0) {
+              <span class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 text-xs font-medium bg-indigo-600 text-white rounded-full">
+                {{ carritoService.totalItems() }}
+              </span>
+            }
+          </a>
+          <a routerLink="/mis-compras" routerLinkActive="font-semibold text-indigo-600" class="text-gray-700 hover:text-indigo-600 transition">
+            Mis compras
+          </a>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="text-sm text-gray-600">{{ clienteNombre }}</span>
+          <button type="button" (click)="logout()" class="text-sm font-medium text-gray-600 hover:text-red-600 transition">
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <router-outlet />
+  </main>
+</div>

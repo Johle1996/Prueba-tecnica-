@@ -1,0 +1,126 @@
+<div>
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-4">
+      <a routerLink="/tiendas" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">← Tiendas</a>
+      @if (tienda()) {
+        <h1 class="text-2xl font-bold text-gray-900">{{ tienda()!.sucursal }} – Artículos</h1>
+      }
+    </div>
+    @if (tiendaId() && !loading() && !error()) {
+      <button
+        type="button"
+        (click)="openNewArticulo()"
+        [hidden]="showNewForm()"
+        class="py-2 px-4 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-700"
+      >
+        Agregar nuevo artículo
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="text-gray-500">Cargando artículos...</p>
+  } @else if (error()) {
+    <div class="rounded-lg bg-red-50 border border-red-200 p-4 text-red-800">
+      {{ error() }}
+    </div>
+  } @else if (articulos().length === 0 && !showNewForm()) {
+    <p class="text-gray-500">No hay artículos en esta tienda.</p>
+  } @else {
+    @if (cartMessage()) {
+      <div
+        class="mb-4 rounded-lg p-4 text-sm"
+        [class.bg-green-50]="cartMessage()?.startsWith('Agregado')"
+        [class.text-green-800]="cartMessage()?.startsWith('Agregado')"
+        [class.bg-red-50]="!cartMessage()?.startsWith('Agregado')"
+        [class.text-red-800]="!cartMessage()?.startsWith('Agregado')"
+      >
+        {{ cartMessage() }}
+      </div>
+    }
+
+    @if (showNewForm()) {
+      <div class="mb-6 p-4 bg-white rounded-xl border border-gray-200 shadow-sm">
+        <h3 class="font-semibold text-gray-900 mb-3">Nuevo artículo</h3>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <input [(ngModel)]="newCodigo" type="text" placeholder="Código" class="px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+          <input [(ngModel)]="newDescripcion" type="text" placeholder="Descripción" class="px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+          <input [(ngModel)]="newPrecio" type="number" step="0.01" placeholder="Precio" class="px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+          <input [(ngModel)]="newImagen" type="text" placeholder="URL imagen" class="px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+          <input [(ngModel)]="newStock" type="number" placeholder="Stock" class="px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+        </div>
+        <div class="mt-3 flex gap-2">
+          <button type="button" (click)="saveNewArticulo()" class="py-2 px-4 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-700">
+            Guardar
+          </button>
+          <button type="button" (click)="cancelNewArticulo()" class="py-2 px-4 rounded-lg border border-gray-300 text-sm hover:bg-gray-50">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    }
+
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      @for (a of articulos(); track a.id) {
+        <li class="p-4 bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col">
+          @if (editingId() === a.id) {
+            <div class="space-y-2">
+              <input [(ngModel)]="editCodigo" type="text" placeholder="Código" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+              <input [(ngModel)]="editDescripcion" type="text" placeholder="Descripción" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+              <input [(ngModel)]="editPrecio" type="number" step="0.01" placeholder="Precio" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+              <input [(ngModel)]="editImagen" type="text" placeholder="URL imagen" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+              <input [(ngModel)]="editStock" type="number" placeholder="Stock" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+              <div class="flex gap-2 mt-2">
+                <button type="button" (click)="saveEdit(a.id)" class="flex-1 py-2 px-3 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">Guardar</button>
+                <button type="button" (click)="cancelEdit()" class="py-2 px-3 rounded-lg border border-gray-300 text-sm hover:bg-gray-50">Cancelar</button>
+              </div>
+            </div>
+          } @else {
+            @if (a.imagen) {
+              <img [src]="a.imagen" [alt]="a.descripcion" class="w-full h-40 object-cover rounded-lg mb-3" />
+            } @else {
+              <div class="w-full h-40 bg-gray-100 rounded-lg mb-3 flex items-center justify-center text-gray-400 text-sm">
+                Sin imagen
+              </div>
+            }
+            <p class="text-xs text-gray-500 font-mono">{{ a.codigo }}</p>
+            <h2 class="font-semibold text-gray-900 mt-1">{{ a.descripcion }}</h2>
+            <p class="text-indigo-600 font-semibold mt-1">{{ a.precio | currency }}</p>
+            <p class="text-sm text-gray-500 mt-1">Stock: {{ a.stock }}</p>
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                (click)="startEdit(a)"
+                class="text-sm font-medium text-gray-600 hover:text-gray-900 border border-gray-300 rounded px-2 py-1 hover:bg-gray-50"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                (click)="deleteArticulo(a)"
+                [disabled]="deletingId() === a.id"
+                class="text-sm font-medium text-red-600 hover:text-red-800 border border-red-200 rounded px-2 py-1 hover:bg-red-50 disabled:opacity-50"
+              >
+                {{ deletingId() === a.id ? 'Eliminando...' : 'Eliminar' }}
+              </button>
+            </div>
+            <button
+              type="button"
+              (click)="addToCart(a)"
+              [disabled]="a.stock < 1 || addingId() === a.id"
+              class="mt-3 w-full py-2 px-4 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            >
+              @if (addingId() === a.id) {
+                Agregando...
+              } @else if (inCart(a.id)) {
+                En carrito
+              } @else {
+                Agregar al carrito
+              }
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>
